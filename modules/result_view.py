@@ -7,7 +7,15 @@ from PIL import Image, ImageDraw, ImageFont
 from models import Food
 from modules import effects
 
-DEFAULT_IMAGE_PATH = "assets/images/default.png"
+DEFAULT_IMAGE_PATH = "data/images/default.png"
+
+
+def _get_food_category(selected_food: Food) -> str:
+    """세션 상태의 food_categories 맵에서 음식 ID 기준으로 카테고리 조회"""
+    food_id = getattr(selected_food, "id", None)
+    if food_id is None:
+        return ""
+    return st.session_state.get("food_categories", {}).get(food_id, "") or ""
 
 
 def _load_food_image_b64(image_path: str) -> str:
@@ -28,7 +36,7 @@ def _load_food_image_b64(image_path: str) -> str:
 def _build_share_text(selected_food: Food) -> str:
     """메신저 공유용 당첨 결과 텍스트 생성"""
     food_name = getattr(selected_food, "name", str(selected_food))
-    category = getattr(selected_food, "category", "")
+    category = _get_food_category(selected_food)
     description = getattr(selected_food, "description", "")
 
     lines = [
@@ -60,7 +68,7 @@ def _load_korean_font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont
 def _create_result_card_image(selected_food: Food) -> bytes:
     """당첨 메뉴 정보가 담긴 PNG 결과 카드 이미지 바이트 생성"""
     food_name = getattr(selected_food, "name", str(selected_food))
-    category = getattr(selected_food, "category", "")
+    category = _get_food_category(selected_food)
 
     width, height = 720, 420
     img = Image.new("RGB", (width, height), color=(255, 251, 242))
@@ -90,7 +98,7 @@ def _create_result_card_image(selected_food: Food) -> bytes:
 def show_result_card(selected_food: Food) -> None:
     """당첨 메뉴(메뉴명, 대표 이미지, 카테고리) 중앙 강조 카드 팝업 UI 렌더링 (#23)"""
     food_name = getattr(selected_food, "name", str(selected_food))
-    category = getattr(selected_food, "category", None)
+    category = _get_food_category(selected_food)
     image_path = getattr(selected_food, "image_path", DEFAULT_IMAGE_PATH)
 
     effects.inject_card_glow_css()
@@ -124,6 +132,7 @@ def show_result_card(selected_food: Food) -> None:
         f'</div>'
     )
     st.markdown(card_html, unsafe_allow_html=True)
+
 
 def render_result(selected_food: Food) -> None:
     """당첨 결과 표시 및 저장"""
