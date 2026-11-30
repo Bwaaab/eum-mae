@@ -120,3 +120,16 @@ st.subheader("3. 기본 play() 테스트")
 if st.button("effects.play() 호출", use_container_width=True):
     effects.play()
     st.success("play() 호출 완료!")
+
+st.divider()
+
+# --- 4. 전체 화면 배경 이미지 테스트 (#101) ---
+st.subheader("4. 전체 화면 배경 이미지 테스트 (#101)")
+enable_bg = st.checkbox("배경 이미지 적용 (effects.apply_background())", value=False)
+bg_opacity = st.slider("가독성 보호 오버레이 투명도", min_value=0.0, max_value=0.6, value=0.0, step=0.05)
+if enable_bg:
+    applied = effects.apply_background(overlay_opacity=bg_opacity)
+    if applied:
+        st.success("assets/images/background.jpg 배경이 적용되었습니다!")
+    else:
+        st.warning("배경 이미지 파일을 찾을 수 없습니다.")

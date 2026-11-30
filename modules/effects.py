@@ -740,3 +740,75 @@ def play() -> None:
     뽑기 버튼 클릭 시 호출되어 기본 롤링 연출을 실행합니다.
     """
     play_preset("preset_draw")
+
+
+@lru_cache(maxsize=4)
+def _load_image_data_uri(filename: str) -> Optional[str]:
+    """assets/images 내 이미지 파일을 MIME 타입에 맞는 Base64 data URI로 캐싱 로드합니다."""
+    asset_path = COW_ASSETS_DIR / filename
+    if not asset_path.is_file():
+        return None
+    suffix = asset_path.suffix.lower()
+    mime_map = {
+        ".jpg": "image/jpeg",
+        ".jpeg": "image/jpeg",
+        ".png": "image/png",
+        ".webp": "image/webp",
+    }
+    mime_type = mime_map.get(suffix, "image/png")
+    encoded = base64.b64encode(asset_path.read_bytes()).decode("ascii")
+    return f"data:{mime_type};base64,{encoded}"
+
+
+def apply_background(
+    image_filename: str = "background.jpg",
+    overlay_opacity: float = 0.0,
+) -> bool:
+    """
+    전체 화면 배경 이미지 및 가독성 보호 CSS 스타일 적용 (#101)
+    메인 앱(app.py) 상단에서 호출하여 앱 전역 배경을 적용할 수 있습니다.
+
+    :param image_filename: assets/images/ 내 배경 이미지 파일명 (기본값: background.jpg)
+    :param overlay_opacity: 배경 위 흰색 반투명 오버레이 강도 (0.0 ~ 0.8)
+    :return: 적용 성공 여부
+    """
+    try:
+        data_uri = _load_image_data_uri(image_filename)
+        if not data_uri:
+            return False
+
+        op = max(0.0, min(0.8, float(overlay_opacity)))
+        bg_layer = (
+            f"linear-gradient(rgba(255, 255, 255, {op}), rgba(255, 255, 255, {op})), "
+            f'url("{data_uri}")'
+            if op > 0
+            else f'url("{data_uri}")'
+        )
+        bg_css = (
+            "<style>"
+            "[data-testid=\"stAppViewContainer\"] {"
+            f"background-image: {bg_layer};"
+            "background-size: cover;"
+            "background-position: center bottom;"
+            "background-repeat: no-repeat;"
+            "background-attachment: fixed;"
+            "}"
+            "[data-testid=\"stHeader\"] {"
+            "background: transparent !important;"
+            "}"
+            "@media (prefers-color-scheme: dark) {"
+            "[data-testid=\"stMainBlockContainer\"] {"
+            "background: rgba(18, 20, 28, 0.72);"
+            "backdrop-filter: blur(6px);"
+            "border-radius: 20px;"
+            "padding: 2rem 2rem 2.5rem 2rem;"
+            "margin-top: 1.5rem;"
+            "margin-bottom: 1.5rem;"
+            "}"
+            "}"
+            "</style>"
+        )
+        st.markdown(bg_css, unsafe_allow_html=True)
+        return True
+    except Exception:
+        return False
