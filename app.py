@@ -8,7 +8,7 @@ if "registry" not in st.session_state:
 if "selected" not in st.session_state:
     st.session_state.selected = None
 
-st.title("🐮 음메 - 오늘 뭐 먹지?")
+st.title("🐮 음메")
 
 # 메뉴 목록을 출력할 스크롤 박스 및 메뉴 목록 UI 표시
 # 선택된 ID 수집
