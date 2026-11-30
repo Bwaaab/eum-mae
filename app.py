@@ -15,11 +15,19 @@ st.title("🐮 음메")
 with st.container(height=450):
     selected_ids = menu_list.render_menu(list(st.session_state.registry.values()))
 
-# [뽑기] 버튼 우측 하단 배치
-col_summary, col_btn = st.columns([3, 1])
-col_summary.caption(f"선택한 메뉴 {len(selected_ids)}개")
+st.caption(f"선택한 메뉴 {len(selected_ids)}개")
+
+# [뽑기] 버튼 중앙 하단 배치
+st.markdown(
+    "<style>"
+    ".st-key-draw-menu-btn button { min-height: 3.5rem !important; }"
+    ".st-key-draw-menu-btn button p { font-size: 1.2rem !important; }"
+    "</style>",
+    unsafe_allow_html=True,
+)
+_, col_btn, _ = st.columns([1, 2, 1])
 with col_btn:
-    clicked = st.button("🎲 오늘의 메뉴 뽑기!", disabled=(len(selected_ids) == 0), use_container_width=True)
+    clicked = st.button("🎲 오늘의 메뉴 뽑기!", key="draw-menu-btn", disabled=(len(selected_ids) == 0), use_container_width=True)
 
 result_area = st.empty()
 
