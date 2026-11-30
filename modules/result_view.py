@@ -135,7 +135,7 @@ def show_result_card(selected_food: Food) -> None:
 
 
 def render_result(selected_food: Food) -> None:
-    """당첨 결과 표시 및 저장"""
+    """당첨 결과 표시, 저장 및 다시 뽑기 (#24)"""
     if not selected_food:
         return
 
@@ -151,10 +151,18 @@ def render_result(selected_food: Food) -> None:
     st.code(share_text, language="text")
 
     img_bytes = _create_result_card_image(selected_food)
-    st.download_button(
-        label="🖼️ 결과 카드 이미지 다운로드 (PNG)",
-        data=img_bytes,
-        file_name="result_menu.png",
-        mime="image/png",
-        use_container_width=True,
-    )
+    col_download, col_redraw = st.columns(2)
+
+    with col_download:
+        st.download_button(
+            label="🖼️ 결과 카드 이미지 다운로드 (PNG)",
+            data=img_bytes,
+            file_name="result_menu.png",
+            mime="image/png",
+            use_container_width=True,
+        )
+
+    with col_redraw:
+        if st.button("🔄 다시 뽑기", key="redraw-menu-btn", use_container_width=True):
+            st.session_state.selected = None
+            st.rerun()
