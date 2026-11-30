@@ -44,18 +44,39 @@ EFFECT_PRESETS: Dict[str, List[Dict[str, Any]]] = {
 
 
 _CARD_GLOW_CSS = """<style>
-@keyframes cardPopIn {
+@keyframes cardFlip3D {
     0% {
         opacity: 0;
-        transform: scale(0.85) translateY(16px);
+        transform: rotateY(-180deg) scale(0.72) translateY(20px);
     }
-    60% {
+    55% {
         opacity: 1;
-        transform: scale(1.03) translateY(-3px);
+        transform: rotateY(18deg) scale(1.04) translateY(-4px);
+    }
+    78% {
+        transform: rotateY(-7deg) scale(1.01) translateY(0);
     }
     100% {
         opacity: 1;
-        transform: scale(1.0) translateY(0);
+        transform: rotateY(0deg) scale(1.0) translateY(0);
+    }
+}
+
+@keyframes sunburstSpin {
+    0% {
+        transform: translate(-50%, -50%) rotate(0deg);
+    }
+    100% {
+        transform: translate(-50%, -50%) rotate(360deg);
+    }
+}
+
+@keyframes sunburstFadeIn {
+    0% {
+        opacity: 0;
+    }
+    100% {
+        opacity: 1;
     }
 }
 
@@ -74,15 +95,51 @@ _CARD_GLOW_CSS = """<style>
     }
 }
 
+.eum-mae-glow-stage {
+    position: relative;
+    perspective: 1100px;
+    max-width: 540px;
+    margin: 12px auto;
+    padding: 28px 18px;
+    overflow: hidden;
+    border-radius: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+}
+
+.eum-mae-sunburst {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 640px;
+    height: 640px;
+    z-index: 1;
+    pointer-events: none;
+    background: repeating-conic-gradient(
+        from 0deg,
+        rgba(255, 200, 50, 0.30) 0deg 14deg,
+        transparent 14deg 30deg
+    );
+    -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.95) 18%, rgba(0, 0, 0, 0) 68%);
+    mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.95) 18%, rgba(0, 0, 0, 0) 68%);
+    animation: sunburstFadeIn 0.6s ease-out forwards, sunburstSpin 14s linear infinite;
+}
+
 .eum-mae-glow-card {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 460px;
     background: linear-gradient(135deg, rgba(255, 250, 240, 0.96) 0%, rgba(255, 255, 255, 0.98) 100%);
     border: 2.5px solid rgba(255, 180, 0, 0.85);
     border-radius: 20px;
     padding: 26px 20px 22px 20px;
     text-align: center;
-    margin: 16px auto;
-    max-width: 480px;
-    animation: cardPopIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards, glowPulse 2.2s infinite ease-in-out;
+    margin: 0 auto;
+    transform-style: preserve-3d;
+    animation: cardFlip3D 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards, glowPulse 2.2s 0.85s infinite ease-in-out;
     color: #262730;
     box-sizing: border-box;
 }
@@ -128,6 +185,13 @@ _CARD_GLOW_CSS = """<style>
 }
 
 @media (prefers-color-scheme: dark) {
+    .eum-mae-sunburst {
+        background: repeating-conic-gradient(
+            from 0deg,
+            rgba(255, 208, 60, 0.24) 0deg 14deg,
+            transparent 14deg 30deg
+        );
+    }
     .eum-mae-glow-card {
         background: linear-gradient(135deg, rgba(38, 39, 48, 0.96) 0%, rgba(28, 29, 36, 0.98) 100%);
         color: #FAFAFA;
@@ -613,11 +677,14 @@ def render_glow_card(
     category_html = f'<div class="eum-mae-glow-category">🏷️ {category}</div>' if category else ""
     desc_text = subtitle or "오늘 드실 가장 맛있는 한 끼! 🐮✨"
     card_html = (
+        f'<div class="eum-mae-glow-stage">'
+        f'<div class="eum-mae-sunburst"></div>'
         f'<div class="eum-mae-glow-card">'
         f'<div class="eum-mae-glow-badge">{badge_text}</div>'
         f'<div class="eum-mae-food-name">{food_name}</div>'
         f'{category_html}'
         f'<p class="eum-mae-glow-desc">{desc_text}</p>'
+        f'</div>'
         f'</div>'
     )
     st.markdown(card_html, unsafe_allow_html=True)
