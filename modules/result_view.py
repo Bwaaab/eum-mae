@@ -78,10 +78,19 @@ def _create_result_card_image(selected_food: Food) -> bytes:
 
 
 def show_result_card(selected_food: Food) -> None:
-    """당첨 메뉴(메뉴명, 대표 이미지, 카테고리) 중앙 강조 카드 팝업 UI 렌더링 (#23)"""
+    """당첨 메뉴(메뉴명, 대표 이미지, 카테고리) 중앙 강조 카드 팝업 및 입 벌린 젖소 연동 렌더링 (#23, #109)"""
     food_name = getattr(selected_food, "name", str(selected_food))
     category = _get_food_category(selected_food)
     image_path = getattr(selected_food, "image_path", DEFAULT_IMAGE_PATH)
+
+    # #109: 당첨 결과 카드 표시 중 젖소 캐릭터 입 벌림 상태 유지
+    effects.render_cow_character(
+        state="open",
+        size=160,
+        speech="음메~! 오늘의 추천 메뉴 나왔다! 🐮✨",
+        fullscreen=False,
+        show_emerge_card=False,
+    )
 
     effects.inject_card_glow_css()
 
@@ -94,7 +103,6 @@ def show_result_card(selected_food: Food) -> None:
             f'</div>'
         )
     else:
-        # 이미지 리소스가 없는 메뉴일 경우 기본 음식 카드 플레이스홀더 표시
         image_html = (
             f'<div style="margin: 14px auto; width: 140px; height: 140px; border-radius: 20px; '
             f'border: 2px dashed rgba(255, 180, 0, 0.65); background: rgba(255, 243, 214, 0.7); '
@@ -121,7 +129,7 @@ def render_result(selected_food: Food) -> None:
     if not selected_food:
         return
 
-    # #23: 당첨 메뉴 카드(대표 이미지, 메뉴명, 카테고리) 중앙 렌더링
+    # #23, #109: 입 벌린 젖소 캐릭터 및 당첨 메뉴 카드(대표 이미지, 메뉴명, 카테고리) 중앙 렌더링
     show_result_card(selected_food)
 
     # #17: 축하 폭죽(컨페티) 발사
