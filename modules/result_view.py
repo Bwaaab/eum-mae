@@ -33,24 +33,6 @@ def _load_food_image_b64(image_path: str) -> str:
     return f"data:image/{mime};base64,{encoded}"
 
 
-def _build_share_text(selected_food: Food) -> str:
-    """메신저 공유용 당첨 결과 텍스트 생성"""
-    food_name = getattr(selected_food, "name", str(selected_food))
-    category = _get_food_category(selected_food)
-    description = getattr(selected_food, "description", "")
-
-    lines = [
-        "🐮 [음매 - 오늘의 메뉴 추천 결과]",
-        f"🍽️ 추천 메뉴: {food_name}",
-    ]
-    if category:
-        lines.append(f"📂 카테고리: {category}")
-    if description:
-        lines.append(f"💬 메뉴 설명: {description}")
-    lines.append("👉 오늘 이 메뉴 어때요?")
-    return "\n".join(lines)
-
-
 def _load_korean_font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
     """Windows/Linux/Cloud 환경에서 한글 깨짐을 방지하기 위한 폰트 로더"""
     font_candidates = [
@@ -135,7 +117,7 @@ def show_result_card(selected_food: Food) -> None:
 
 
 def render_result(selected_food: Food) -> None:
-    """당첨 결과 표시, 저장 및 다시 뽑기 (#24)"""
+    """당첨 결과 표시, 저장하기 및 다시 뽑기 (#109)"""
     if not selected_food:
         return
 
@@ -145,17 +127,12 @@ def render_result(selected_food: Food) -> None:
     # #17: 축하 폭죽(컨페티) 발사
     effects.show_celebration_effect()
 
-    st.divider()
-    st.caption("📋 우측 상단 복사 아이콘을 눌러 카카오톡 등에 바로 공유해 보세요!")
-    share_text = _build_share_text(selected_food)
-    st.code(share_text, language="text")
-
     img_bytes = _create_result_card_image(selected_food)
     col_download, col_redraw = st.columns(2)
 
     with col_download:
         st.download_button(
-            label="🖼️ 결과 카드 이미지 다운로드 (PNG)",
+            label="💾 저장하기",
             data=img_bytes,
             file_name="result_menu.png",
             mime="image/png",
