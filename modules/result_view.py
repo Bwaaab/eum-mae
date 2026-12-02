@@ -33,24 +33,6 @@ def _load_food_image_b64(image_path: str) -> str:
     return f"data:image/{mime};base64,{encoded}"
 
 
-def _build_share_text(selected_food: Food) -> str:
-    """메신저 공유용 당첨 결과 텍스트 생성"""
-    food_name = getattr(selected_food, "name", str(selected_food))
-    category = _get_food_category(selected_food)
-    description = getattr(selected_food, "description", "")
-
-    lines = [
-        "🐮 [음매 - 오늘의 메뉴 추천 결과]",
-        f"🍽️ 추천 메뉴: {food_name}",
-    ]
-    if category:
-        lines.append(f"📂 카테고리: {category}")
-    if description:
-        lines.append(f"💬 메뉴 설명: {description}")
-    lines.append("👉 오늘 이 메뉴 어때요?")
-    return "\n".join(lines)
-
-
 def _load_korean_font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
     """Windows/Linux/Cloud 환경에서 한글 깨짐을 방지하기 위한 폰트 로더"""
     font_candidates = [
@@ -96,10 +78,19 @@ def _create_result_card_image(selected_food: Food) -> bytes:
 
 
 def show_result_card(selected_food: Food) -> None:
-    """당첨 메뉴(메뉴명, 대표 이미지, 카테고리) 중앙 강조 카드 팝업 UI 렌더링 (#23)"""
+    """당첨 메뉴(메뉴명, 대표 이미지, 카테고리) 중앙 강조 카드 팝업 및 입 벌린 젖소 연동 렌더링 (#23, #109)"""
     food_name = getattr(selected_food, "name", str(selected_food))
     category = _get_food_category(selected_food)
     image_path = getattr(selected_food, "image_path", DEFAULT_IMAGE_PATH)
+
+    # #109: 당첨 결과 카드 표시 중 젖소 캐릭터 입 벌림 상태 유지
+    effects.render_cow_character(
+        state="open",
+        size=160,
+        speech="음메~! 오늘의 추천 메뉴 나왔다! 🐮✨",
+        fullscreen=False,
+        show_emerge_card=False,
+    )
 
     effects.inject_card_glow_css()
 
@@ -112,7 +103,6 @@ def show_result_card(selected_food: Food) -> None:
             f'</div>'
         )
     else:
-        # 이미지 리소스가 없는 메뉴일 경우 기본 음식 카드 플레이스홀더 표시
         image_html = (
             f'<div style="margin: 14px auto; width: 140px; height: 140px; border-radius: 20px; '
             f'border: 2px dashed rgba(255, 180, 0, 0.65); background: rgba(255, 243, 214, 0.7); '
@@ -135,27 +125,22 @@ def show_result_card(selected_food: Food) -> None:
 
 
 def render_result(selected_food: Food) -> None:
-    """당첨 결과 표시, 저장 및 다시 뽑기 (#24)"""
+    """당첨 결과 표시, 저장하기 및 다시 뽑기 (#109)"""
     if not selected_food:
         return
 
-    # #23: 당첨 메뉴 카드(대표 이미지, 메뉴명, 카테고리) 중앙 렌더링
+    # #23, #109: 입 벌린 젖소 캐릭터 및 당첨 메뉴 카드(대표 이미지, 메뉴명, 카테고리) 중앙 렌더링
     show_result_card(selected_food)
 
     # #17: 축하 폭죽(컨페티) 발사
     effects.show_celebration_effect()
-
-    st.divider()
-    st.caption("📋 우측 상단 복사 아이콘을 눌러 카카오톡 등에 바로 공유해 보세요!")
-    share_text = _build_share_text(selected_food)
-    st.code(share_text, language="text")
 
     img_bytes = _create_result_card_image(selected_food)
     col_download, col_redraw = st.columns(2)
 
     with col_download:
         st.download_button(
-            label="🖼️ 결과 카드 이미지 다운로드 (PNG)",
+            label="💾 저장하기",
             data=img_bytes,
             file_name="result_menu.png",
             mime="image/png",
