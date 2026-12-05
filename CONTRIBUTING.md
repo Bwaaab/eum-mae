@@ -16,7 +16,7 @@
 1. Python 3.12 이상을 설치한다
 2. 저장소를 클론한다
 3. `pip install -r requirements.txt`
-4. `streamlit run app.py`로 실행을 확인한다
+4. `python -m streamlit run app.py`로 실행을 확인한다
 
 의존성은 `streamlit` 1.37 이상, `Pillow` 10 이상이다. Windows에서는 `run.bat`으로 설치와 실행을 한 번에 할 수 있다.
 
@@ -44,7 +44,7 @@ GitHub Flow로 운영한다. `main`은 항상 실행 가능한 상태를 유지�
 
 | 브랜치 | 용도 | 예 |
 |---|---|---|
-| `main` | 시연 가능한 안정 버전. `v1.0.0` 태그 | — |
+| `main` | 시연 가능한 안정 버전 | — |
 | `feature/이슈번호-기능명` | 기능 개발 | `feature/93-menu-popup`, `feature/24-redraw` |
 | `fix/이슈번호-버그명` | 버그 수정 | `fix/12-empty-list` |
 | `docs/이슈번호-문서명` | 회의록, 가이드 | `docs/1-team-agreement` |
@@ -93,7 +93,7 @@ PR은 `.github/pull_request_template.md` 하나다. 한 PR에는 한 가지 목�
 5. 공통 파일 변경 시 이슈에 사전 공유가 있는가
 6. CI가 구성되어 있으면 통과했는가
 
-리뷰어는 브랜치를 받아 `streamlit run app.py` 실행과 PEP 8을 확인한다. 선택 없음, 메뉴 1개, 새로고침, 사진 없는 메뉴 추가처럼 빠지기 쉬운 경우도 본다. 로컬 경로나 비밀 값 없이도 실행되어야 한다.
+리뷰어는 브랜치를 받아 `python -m streamlit run app.py` 실행과 PEP 8을 확인한다. 선택 없음, 메뉴 1개, 새로고침, 사진 없는 메뉴 추가처럼 빠지기 쉬운 경우도 본다. 로컬 경로나 비밀 값 없이도 실행되어야 한다.
 
 CI가 실패하면 그 오류를 고친 뒤에 리뷰를 끝낸다. 검사 단계와 한계는 CI 파이프라인 문서를 따른다. 현재 저장소 워크플로는 이슈 라벨용이고, 린트·테스트 워크플로는 아직 없다.
 

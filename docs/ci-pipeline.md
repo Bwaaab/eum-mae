@@ -4,7 +4,7 @@
 
 관련 문서: [코드 품질 유지](./maintaining_code_quality.md), [팀 약속](./team-agreement.md)
 
-현재 `.github/workflows/`에는 `issue-labels.yml`만 있다. 린트와 테스트를 실행하는 `ci.yml`은 없다. 아래 2절 이후의 자동 검사 순서는 그 워크플로를 넣을 때의 기준이다. 지금은 PR에서 `streamlit run app.py`로 리스트, 뽑기, 연출, 결과 화면을 직접 확인한다.
+현재 `.github/workflows/`에는 `issue-labels.yml`만 있다. 린트와 테스트를 실행하는 `ci.yml`은 없다. 아래 2절 이후의 자동 검사 순서는 그 워크플로를 넣을 때의 기준이다. 지금은 PR에서 `python -m streamlit run app.py`로 리스트, 뽑기, 연출, 결과 화면을 직접 확인한다.
 
 ---
 
@@ -41,7 +41,7 @@ CI(Continuous Integration)는 기여자가 변경을 자주 `main`에 통합하�
 - 작업 전 이슈를 등록한다 (`[enhancement]`, `[bug]`, `[documentation]`, `[question]`, `[good first issue]`)
 - 변경을 작은 단위로 커밋하고, 단일 PR 템플릿에서 변경 종류를 표시한다
 - 최신 `main`을 기능 브랜치에 반영하여 충돌을 장기간 방치하지 않는다
-- 기능 브랜치에서 `streamlit run app.py`로 동작을 확인한 뒤 리뷰를 요청한다
+- 기능 브랜치에서 `python -m streamlit run app.py`로 동작을 확인한 뒤 리뷰를 요청한다
 - PR 테스트 계획의 린트·테스트 항목을 채운다. 자동 검사가 없으면 직접 확인한 절차를 적는다
 
 ### 자동 검사
