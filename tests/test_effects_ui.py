@@ -53,6 +53,10 @@ with col1:
             duration_slider = st.slider("씬 유지 시간 (초)", min_value=0.8, max_value=4.0, value=2.3, step=0.1)
         if cow_state == "open":
             card_title = st.text_input("입에서 나오는 카드 문구", value="🎉 오늘의 추천 메뉴! ✨")
+    elif selected_atomic == EffectType.SOUND.value:
+        sound_kind = st.selectbox("효과음 종류", options=list(effects.SOUND_KINDS), index=0)
+        sound_volume = st.slider("볼륨", min_value=0.0, max_value=1.0, value=0.2, step=0.05)
+        sound_enabled = st.checkbox("효과음 활성화", value=True)
     else:
         st.caption("폭죽(컨페티) 파티클이 전체 화면에 발사됩니다.")
 
@@ -80,6 +84,13 @@ if trigger_atomic:
             "card_title": card_title,
         }
         st.info(f"실행 중: `{selected_atomic}` (state={cow_state}, fullscreen={fullscreen_mode})")
+    elif selected_atomic == EffectType.SOUND.value:
+        opts = {
+            "kind": sound_kind,
+            "volume": sound_volume,
+            "enabled": sound_enabled,
+        }
+        st.info(f"실행 중: `{selected_atomic}` (kind={sound_kind}, volume={sound_volume}, enabled={sound_enabled})")
     else:
         st.info(f"실행 중: `{selected_atomic}`")
 
