@@ -116,7 +116,7 @@ python -m streamlit run tests/test_effects_ui.py
 | 이름 | 역할 | GitHub | 담당 |
 | --- | --- | --- | --- |
 | 석혜인 | 팀장 | [@bwaaab](https://github.com/bwaaab) | 이펙트 |
-| 장산 | 개발 리드 | [@Banlru2](https://github.com/Banlru2) | 뽑기, 공통 (`app.py`, `models.py`) |
+| 장산 | 개발 리드 | [@BanIru2](https://github.com/BanIru2) | 뽑기, 공통 (`app.py`, `models.py`) |
 | 이규민 | 리뷰·품질 | [@schere02](https://github.com/schere02) | 리스트 |
 | 김가연 | 문서 | [@yabi1](https://github.com/yabi1) | 결과 화면 |
 

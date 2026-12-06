@@ -27,7 +27,7 @@
 | 이름 | 역할 | GitHub | 담당 기능 |
 |---|---|---|---|
 | 석혜인 | 팀장 | @bwaaab | 이펙트 (`modules/effects.py`) |
-| 장산 | 개발 리드 | @Banlru2 | 뽑기 (`modules/draw_engine.py`), 공통 (`app.py`, `models.py`) |
+| 장산 | 개발 리드 | @BanIru2 | 뽑기 (`modules/draw_engine.py`), 공통 (`app.py`, `models.py`) |
 | 이규민 | 리뷰·품질 담당 | @schere02 | 리스트 (`modules/menu_list.py`) |
 | 김가연 | 문서 담당 | @yabi1 | 결과 화면 (`modules/result_view.py`) |
 
