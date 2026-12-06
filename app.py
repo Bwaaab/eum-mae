@@ -8,6 +8,8 @@ if "registry" not in st.session_state:
 if "selected" not in st.session_state:
     st.session_state.selected = None
 
+effects.apply_background()
+
 st.title("🐮 음메")
 
 # 메뉴 목록을 출력할 스크롤 박스 및 메뉴 목록 UI 표시
