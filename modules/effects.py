@@ -21,21 +21,26 @@ class EffectType(str, Enum):
     CONFETTI = "confetti"             # 축하 폭죽 파티클 (#17)
     GLOW = "glow"                     # 카드 반짝임 및 등장 CSS 효과 (#18)
     COW_ANIMATION = "cow_animation"   # 젖소 캐릭터 인터랙션 및 입에서 카드 등장 연출 (#71)
+    SOUND = "sound"                   # Web Audio API 기반 효과음 연출 (#113)
 
 
 # 2. 조합형 세트(프리셋) 정의
 EFFECT_PRESETS: Dict[str, List[Dict[str, Any]]] = {
     "preset_draw": [
+        {"type": EffectType.SOUND, "options": {"kind": "draw"}},
         {"type": EffectType.ROLLING, "options": {"duration": 0.8, "fullscreen": True}},
         {"type": EffectType.COW_ANIMATION, "options": {"state": "open", "fullscreen": True, "duration": 2.3}},
     ],
     "preset_celebration": [
+        {"type": EffectType.SOUND, "options": {"kind": "fanfare"}},
         {"type": EffectType.GLOW, "options": {}},
         {"type": EffectType.CONFETTI, "options": {}}
     ],
     "preset_jackpot": [
+        {"type": EffectType.SOUND, "options": {"kind": "draw"}},
         {"type": EffectType.ROLLING, "options": {"duration": 0.8, "fullscreen": True}},
         {"type": EffectType.COW_ANIMATION, "options": {"state": "open", "fullscreen": True, "duration": 2.3}},
+        {"type": EffectType.SOUND, "options": {"kind": "fanfare"}},
         {"type": EffectType.GLOW, "options": {}},
         {"type": EffectType.CONFETTI, "options": {}}
     ],
@@ -553,6 +558,126 @@ def _build_confetti_html() -> str:
 """
 
 
+SOUND_KINDS = ("draw", "roulette", "moo", "fanfare", "chime")
+
+
+def _build_sound_html(kind: str = "fanfare", volume: float = 0.2) -> str:
+    """Web Audio API를 사용해 외부 오디오 파일 없이 효과음을 재생하는 HTML/JS 생성 (#113)"""
+    nonce = time.time()
+    vol = max(0.0, min(1.0, float(volume)))
+    return f"""<!-- sound-run-{nonce}-{kind} -->
+<script>
+(function() {{
+    try {{
+        var pWin = window.parent || window;
+        var AudioCtx = pWin.AudioContext || pWin.webkitAudioContext || window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+
+        var ctx = pWin.__eumMaeAudioCtx;
+        if (!ctx || ctx.state === 'closed') {{
+            ctx = new AudioCtx();
+            pWin.__eumMaeAudioCtx = ctx;
+        }}
+
+        var vol = {vol:.3f};
+        var kind = "{kind}";
+
+        function tone(freq, startOffset, dur, wave, gainScale) {{
+            var t0 = ctx.currentTime + startOffset;
+            var osc = ctx.createOscillator();
+            var gain = ctx.createGain();
+            osc.type = wave || 'sine';
+            osc.frequency.setValueAtTime(freq, t0);
+            var peak = Math.max(0.001, vol * (gainScale || 1.0));
+            gain.gain.setValueAtTime(0.0001, t0);
+            gain.gain.exponentialRampToValueAtTime(peak, t0 + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(t0);
+            osc.stop(t0 + dur + 0.02);
+        }}
+
+        function playRoulette(offset) {{
+            var base = offset || 0;
+            var ticks = [520, 560, 600, 650, 700, 760, 830, 910];
+            for (var i = 0; i < ticks.length; i++) {{
+                tone(ticks[i], base + i * 0.09, 0.06, 'triangle', 0.65);
+            }}
+        }}
+
+        function playMoo(offset) {{
+            var t0 = ctx.currentTime + (offset || 0);
+            var osc = ctx.createOscillator();
+            var filter = ctx.createBiquadFilter();
+            var gain = ctx.createGain();
+
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(145, t0);
+            osc.frequency.linearRampToValueAtTime(185, t0 + 0.22);
+            osc.frequency.linearRampToValueAtTime(132, t0 + 0.72);
+
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(480, t0);
+
+            var peak = Math.max(0.001, vol * 0.85);
+            gain.gain.setValueAtTime(0.0001, t0);
+            gain.gain.exponentialRampToValueAtTime(peak, t0 + 0.08);
+            gain.gain.setValueAtTime(peak * 0.9, t0 + 0.45);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.75);
+
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(t0);
+            osc.stop(t0 + 0.78);
+        }}
+
+        function playFanfare() {{
+            var notes = [
+                [523.25, 0.00, 0.14],
+                [659.25, 0.11, 0.14],
+                [783.99, 0.22, 0.14],
+                [1046.50, 0.34, 0.45]
+            ];
+            for (var i = 0; i < notes.length; i++) {{
+                tone(notes[i][0], notes[i][1], notes[i][2], 'triangle', 0.9);
+            }}
+            tone(523.25, 0.34, 0.45, 'sine', 0.45);
+            tone(783.99, 0.34, 0.45, 'sine', 0.45);
+        }}
+
+        function playChime() {{
+            tone(783.99, 0.00, 0.16, 'sine', 0.8);
+            tone(1046.50, 0.12, 0.30, 'sine', 0.9);
+        }}
+
+        function run() {{
+            if (kind === 'roulette') {{
+                playRoulette(0);
+            }} else if (kind === 'moo') {{
+                playMoo(0);
+            }} else if (kind === 'draw') {{
+                playRoulette(0);
+                playMoo(0.82);
+            }} else if (kind === 'chime') {{
+                playChime();
+            }} else {{
+                playFanfare();
+            }}
+        }}
+
+        if (ctx.state === 'suspended') {{
+            ctx.resume().then(run).catch(function() {{}});
+        }} else {{
+            run();
+        }}
+    }} catch (e) {{}}
+}})();
+</script>
+"""
+
+
 def play_atomic_effect(effect: EffectType, options: Optional[Dict[str, Any]] = None) -> bool:
     """[단일 이펙트] 개별 효과를 독립적으로 화면에 출력합니다."""
     if options is None:
@@ -648,6 +773,16 @@ def play_atomic_effect(effect: EffectType, options: Optional[Dict[str, Any]] = N
                 )
             return True
 
+        elif effect == EffectType.SOUND:
+            if not options.get("enabled", True):
+                return True
+            kind = options.get("kind", "fanfare")
+            if kind not in SOUND_KINDS:
+                return False
+            volume = options.get("volume", 0.2)
+            components.html(_build_sound_html(kind=kind, volume=volume), height=0)
+            return True
+
         return False
     except Exception:
         # 이펙트 실행 중 오류가 발생하더라도 메인 기능이 멈추지 않도록 안전 방어
@@ -726,11 +861,19 @@ def play_effect(target: str, is_preset: bool = False, options: Optional[Dict[str
         return False
 
 
+def play_sound(kind: str = "fanfare", volume: float = 0.2, enabled: bool = True) -> bool:
+    """효과음을 단독으로 재생합니다 (#113)."""
+    return play_atomic_effect(
+        EffectType.SOUND,
+        options={"kind": kind, "volume": volume, "enabled": enabled},
+    )
+
+
 _CELEBRATION_PENDING_KEY = "_eum_mae_celebration_pending"
 
 
 def _consume_celebration_flag() -> bool:
-    """뽑기 직후 1회만 축하 연출이 실행되도록 세션 플래그를 확인·초기화합니다 (#117)."""
+    """뽑기 직후 1회만 축하 연출(폭죽·팡파레)이 실행되도록 세션 플래그를 확인·초기화합니다 (#117)."""
     try:
         if _CELEBRATION_PENDING_KEY not in st.session_state:
             return True
@@ -744,11 +887,12 @@ def _consume_celebration_flag() -> bool:
 
 def show_celebration_effect(force: bool = False) -> None:
     """
-    메뉴 추첨 완료 시 호출하는 축하 폭죽(컨페티) 연출 함수 (#17, #117)
+    메뉴 추첨 완료 시 호출하는 축하 폭죽(컨페티) 및 팡파레 효과음 연출 함수 (#17, #113, #117)
     결과창 모듈 또는 추첨 완료 시점에서 간편하게 호출할 수 있습니다.
     """
     if not force and not _consume_celebration_flag():
         return
+    play_sound("fanfare")
     play_atomic_effect(EffectType.CONFETTI)
 
 
