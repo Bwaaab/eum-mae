@@ -14,7 +14,7 @@ effects.apply_background()
 
 col_title, col_add = st.columns([4, 1], vertical_alignment="bottom")
 with col_title:
-    st.title("🐮 음메")
+    st.markdown("<h1 style='font-size: 3.2rem; margin: 0;'>🐮 음메</h1>", unsafe_allow_html=True)
 with col_add:
     menu_list.render_add_entry(st.session_state.registry)
 
