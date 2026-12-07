@@ -869,11 +869,29 @@ def play_sound(kind: str = "fanfare", volume: float = 0.2, enabled: bool = True)
     )
 
 
-def show_celebration_effect() -> None:
+_CELEBRATION_PENDING_KEY = "_eum_mae_celebration_pending"
+
+
+def _consume_celebration_flag() -> bool:
+    """뽑기 직후 1회만 축하 연출(폭죽·팡파레)이 실행되도록 세션 플래그를 확인·초기화합니다 (#117)."""
+    try:
+        if _CELEBRATION_PENDING_KEY not in st.session_state:
+            return True
+        if st.session_state[_CELEBRATION_PENDING_KEY]:
+            st.session_state[_CELEBRATION_PENDING_KEY] = False
+            return True
+        return False
+    except Exception:
+        return True
+
+
+def show_celebration_effect(force: bool = False) -> None:
     """
-    메뉴 추첨 완료 시 호출하는 축하 폭죽(컨페티) 및 팡파레 효과음 연출 함수 (#17, #113)
+    메뉴 추첨 완료 시 호출하는 축하 폭죽(컨페티) 및 팡파레 효과음 연출 함수 (#17, #113, #117)
     결과창 모듈 또는 추첨 완료 시점에서 간편하게 호출할 수 있습니다.
     """
+    if not force and not _consume_celebration_flag():
+        return
     play_sound("fanfare")
     play_atomic_effect(EffectType.CONFETTI)
 
@@ -883,6 +901,10 @@ def play() -> None:
     기존 app.py 연동용 기본 추첨 연출 함수
     뽑기 버튼 클릭 시 호출되어 기본 롤링 연출을 실행합니다.
     """
+    try:
+        st.session_state[_CELEBRATION_PENDING_KEY] = True
+    except Exception:
+        pass
     play_preset("preset_draw")
 
 
