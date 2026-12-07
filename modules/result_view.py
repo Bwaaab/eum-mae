@@ -124,7 +124,7 @@ def show_result_card(selected_food: Food) -> None:
     st.markdown(card_html, unsafe_allow_html=True)
 
 
-def render_result(selected_food: Food) -> None:
+def render_result(selected_food: Food, on_redraw=None) -> None:
     """당첨 결과 표시, 저장하기 및 다시 뽑기 (#109)"""
     if not selected_food:
         return
@@ -148,6 +148,4 @@ def render_result(selected_food: Food) -> None:
         )
 
     with col_redraw:
-        if st.button("🔄 다시 뽑기", key="redraw-menu-btn", use_container_width=True):
-            st.session_state.selected = None
-            st.rerun()
+        st.button("🔄 다시 뽑기", key="redraw-menu-btn", use_container_width=True, on_click=on_redraw)
