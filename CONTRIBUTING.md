@@ -112,7 +112,7 @@ type: 작업 내용 요약 (#이슈번호)
 | 타입 | 의미 | 예 |
 |---|---|---|
 | `feat` | 새 기능 | `feat: 메뉴 추가 팝업 구현 (#93)` |
-| `fix` | 버그 수정 | `fix: 선택한 메뉴가 없으면 뽑기 버튼을 막는다 (#76)` |
+| `fix` | 버그 수정 | `fix: 리런 시 축하 연출이 다시 재생되지 않게 한다 (#117)` |
 | `refactor` | 동작은 같고 구조만 정리 | `refactor: 결과 상태 분리 (#이슈번호)` |
 | `docs` | 문서만 | `docs: 기여 가이드 정리 (#이슈번호)` |
 | `test` | 테스트만 | `test: 중복 메뉴 케이스 (#이슈번호)` |
@@ -134,7 +134,7 @@ type: 작업 내용 요약 (#이슈번호)
 | `app.py`, `models.py`, `requirements.txt` | 실행 진입점, `Food` 규격, 의존성 |
 | `modules/menu_list.py` | 메뉴 로드, 카드 선택, 추가, 삭제 |
 | `modules/draw_engine.py` | 선택 id 중 하나 추첨 |
-| `modules/effects.py` | 롤링, 젖소, 글로우, 폭죽 |
+| `modules/effects.py` | 롤링, 젖소, 글로우, 폭죽, 효과음, 배경 |
 | `modules/result_view.py` | 결과 카드, PNG 저장, 다시 뽑기 |
 | `data/default_foods.csv`, `data/images/` | 기본 메뉴와 음식 사진 |
 | `docs/team-agreement.md` | 팀 약속 |
