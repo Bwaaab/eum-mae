@@ -83,6 +83,34 @@ div[class*="st-key-delete-"] button {
 </style>
 """
 
+# 카테고리 탭 / 전체 선택·해제 버튼: 상태를 글자 모양이 아니라 색으로 구분한다 (#123)
+# type="primary" 인 버튼만 Streamlit 이 data-testid="stBaseButton-primary" 를 붙이므로 이 선택자로 대상을 고른다.
+# 한글 key 는 클래스에서 '-' 로 바뀌므로 카테고리 이름이 아니라 접두사(st-key-open-, st-key-all-)로 맞춘다.
+_CONTROL_CSS = """
+<style>
+/* 열려 있는 카테고리 탭 */
+div[class*="st-key-open-"] button[data-testid="stBaseButton-primary"] {
+  background-color: #334155 !important;
+  border: 1px solid #334155 !important;
+  color: #ffffff !important;
+}
+/* 이 카테고리가 전부 선택된 상태 (전체 해제) */
+div[class*="st-key-all-"] button[data-testid="stBaseButton-primary"] {
+  background-color: #E53935 !important;
+  border: 1px solid #E53935 !important;
+  color: #ffffff !important;
+}
+div[class*="st-key-open-"] button[data-testid="stBaseButton-primary"]:hover,
+div[class*="st-key-all-"] button[data-testid="stBaseButton-primary"]:hover {
+  filter: brightness(0.92);
+}
+div[class*="st-key-open-"] button[data-testid="stBaseButton-primary"] p,
+div[class*="st-key-all-"] button[data-testid="stBaseButton-primary"] p {
+  color: #ffffff !important;
+}
+</style>
+"""
+
 _FLOAT_CSS = """
 <style>
 /* Leave room on the left so the float panel does not cover the list */
@@ -446,12 +474,17 @@ def render_menu(all_foods: list[Food]) -> list[str]:
     if "open_category" not in st.session_state:
         st.session_state.open_category = "한식"
 
+    st.markdown(_CONTROL_CSS, unsafe_allow_html=True)
     cat_cols = st.columns(len(CATEGORIES))
     for col, category in zip(cat_cols, CATEGORIES):
         with col:
             is_open = st.session_state.open_category == category
-            label = f"[{category}]" if is_open else category
-            if st.button(label, key=f"open-{category}", use_container_width=True):
+            if st.button(
+                category,
+                key=f"open-{category}",
+                use_container_width=True,
+                type="primary" if is_open else "secondary",
+            ):
                 st.session_state.open_category = category
                 st.rerun()
             foods = _foods_in_category(all_foods, category)
@@ -459,7 +492,12 @@ def render_menu(all_foods: list[Food]) -> list[str]:
             toggle_label = (
                 f"전체 해제 ({len(foods)})" if all_on else f"전체 선택 ({len(foods)})"
             )
-            if st.button(toggle_label, key=f"all-{category}", use_container_width=True):
+            if st.button(
+                toggle_label,
+                key=f"all-{category}",
+                use_container_width=True,
+                type="primary" if all_on else "secondary",
+            ):
                 _toggle_select_all(foods)
                 st.rerun()
 
