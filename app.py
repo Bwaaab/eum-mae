@@ -7,6 +7,8 @@ if "registry" not in st.session_state:
     st.session_state.registry = menu_list.load_default_foods()
 if "selected" not in st.session_state:
     st.session_state.selected = None
+if "redraw_requested" not in st.session_state:
+    st.session_state.redraw_requested = False
 
 effects.apply_background()
 
@@ -34,7 +36,9 @@ with col_btn:
 result_area = st.empty()
 
 # [뽑기] 버튼 클릭 시 동작 시퀀스
-if clicked:
+if clicked or st.session_state.redraw_requested:
+    st.session_state.redraw_requested = False
+    
     if any(food_id not in st.session_state.registry for food_id in selected_ids):
         st.error("등록되지 않은 메뉴가 포함되어 있습니다. 메뉴 목록을 다시 확인해주세요.")
     else:
@@ -51,7 +55,12 @@ if clicked:
         # 당첨 결과 세션에 보관 (이후 다운로드 클릭 시에도 결과 유지)
         st.session_state.selected = selected_food
 
+# 재뽑기 요청
+def _request_redraw() -> None:
+    st.session_state.selected = None
+    st.session_state.redraw_requested = True
+
 # 결과 출력 (세션에 당첨 데이터가 있으면 항상 표시)
 if st.session_state.selected is not None:
     with result_area.container():
-        result_view.render_result(st.session_state.selected)
+        result_view.render_result(st.session_state.selected, on_redraw=_request_redraw)
