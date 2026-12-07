@@ -60,7 +60,7 @@ python -m streamlit run app.py
 
 Windows에서는 프로젝트 루트의 `run.bat`을 실행하면 의존성을 설치한 뒤 같은 명령으로 앱을 띄웁니다. `run.bat`은 가상환경 활성화 없이 현재 Python으로 설치·실행합니다.
 
-의존성은 `streamlit`(1.37 이상, 메뉴 추가 팝업)과 `Pillow`(결과 PNG)입니다. `.venv`는 로컬 전용이라 저장소에 올리지 않습니다.
+의존성은 `streamlit`(1.41 이상, 메뉴 추가 팝업)과 `Pillow`(결과 PNG)입니다. `.venv`는 로컬 전용이라 저장소에 올리지 않습니다.
 
 ## 사용 순서
 

@@ -18,7 +18,7 @@
 3. `pip install -r requirements.txt`
 4. `python -m streamlit run app.py`로 실행을 확인한다
 
-의존성은 `streamlit` 1.37 이상, `Pillow` 10 이상이다. Windows에서는 `run.bat`으로 설치와 실행을 한 번에 할 수 있다.
+의존성은 `streamlit` 1.41 이상, `Pillow` 10 이상이다. Windows에서는 `run.bat`으로 설치와 실행을 한 번에 할 수 있다.
 
 ---
 
