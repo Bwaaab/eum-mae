@@ -310,9 +310,9 @@ def _add_food_dialog(registry: dict[str, Food]) -> None:
     st.rerun()
 
 
-def _render_add_entry(registry: dict[str, Food]) -> None:
+def render_add_entry(registry: dict[str, Food]) -> None:
     """Show an add button. The input form opens in a dialog."""
-    if st.button("메뉴 추가", key="open-add-food"):
+    if st.button("메뉴 추가", key="open-add-food", use_container_width=True):
         nonce = int(st.session_state.get("add_dialog_nonce", 0)) + 1
         st.session_state.add_dialog_nonce = nonce
         _add_food_dialog(registry)
@@ -458,8 +458,6 @@ def _render_category_pool(foods: list[Food], registry) -> None:
 def render_menu(all_foods: list[Food]) -> list[str]:
     """Show category pick UI and return selected food ids for the draw button."""
     registry = st.session_state.get("registry")
-    if isinstance(registry, dict):
-        _render_add_entry(registry)
 
     cats = _category_map()
     for food_id, category in _FOOD_CATEGORY.items():

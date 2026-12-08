@@ -12,7 +12,11 @@ if "redraw_requested" not in st.session_state:
 
 effects.apply_background()
 
-st.title("🐮 음메")
+col_title, col_add = st.columns([4, 1], vertical_alignment="bottom")
+with col_title:
+    st.markdown("<h1 style='font-size: 3.2rem; margin: 0;'>🐮 음메</h1>", unsafe_allow_html=True)
+with col_add:
+    menu_list.render_add_entry(st.session_state.registry)
 
 # 메뉴 목록을 출력할 스크롤 박스 및 메뉴 목록 UI 표시
 # 선택된 ID 수집
