@@ -117,6 +117,10 @@ def _inject_transparent_overlay_css() -> None:
         div[role="dialog"] [data-testid="stVerticalBlock"] {
             gap: 0.35rem !important;
         }
+        /* 컨페티 iframe이 버튼 클릭을 가로막지 않도록 처리 */
+        div[role="dialog"] iframe {
+            pointer-events: none !important;
+        }
         </style>
         """,
         unsafe_allow_html=True,
@@ -180,9 +184,6 @@ def _show_result_modal(selected_food: Food, on_redraw=None) -> None:
     _inject_transparent_overlay_css()
     show_result_card(selected_food)
 
-    # #17: 축하 폭죽(컨페티) 및 팡파레 연출 유지
-    effects.show_celebration_effect()
-
     img_bytes = _create_result_card_image(selected_food)
     col_download, col_redraw = st.columns(2)
 
@@ -196,7 +197,16 @@ def _show_result_modal(selected_food: Food, on_redraw=None) -> None:
         )
 
     with col_redraw:
-        st.button("🔄 다시 뽑기", key="redraw-menu-btn", use_container_width=True, on_click=on_redraw)
+        if st.button("🔄 다시 뽑기", key="redraw-menu-btn", use_container_width=True):
+            if callable(on_redraw):
+                on_redraw()
+            else:
+                st.session_state.selected = None
+                st.session_state.redraw_requested = True
+            st.rerun()
+
+    # #17: 축하 폭죽(컨페티) 및 팡파레 연출 유지 (버튼 렌더링 이후 호출해 클릭 간섭 방지)
+    effects.show_celebration_effect()
 
 
 def render_result(selected_food: Food, on_redraw=None) -> None:
