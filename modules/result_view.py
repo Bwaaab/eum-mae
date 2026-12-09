@@ -77,16 +77,62 @@ def _create_result_card_image(selected_food: Food) -> bytes:
     return buf.getvalue()
 
 
+def _reset_selected_food() -> None:
+    """모달 닫힘(바깥 어두운 배경 클릭 등) 시 선택 결과 세션 초기화"""
+    st.session_state.selected = None
+
+
+def _inject_transparent_overlay_css() -> None:
+    """별도 창 박스 없이 화면 전체 까만 반투명 배경만 유지되도록 모달 프레임 투명화 (#115)"""
+    st.markdown(
+        """
+        <style>
+        /* 전체 화면 어두운 반투명 오버레이 유지 */
+        div[data-testid="stDialog"] {
+            background-color: rgba(0, 0, 0, 0.72) !important;
+        }
+        /* 네모난 팝업 창 테두리·배경·그림자 제거 */
+        div[role="dialog"] {
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            padding-top: 0.4rem !important;
+            padding-bottom: 0.6rem !important;
+            max-width: 460px !important;
+        }
+        /* 상단 기본 타이틀 텍스트 숨김 (우측 X 버튼만 은은하게 유지) */
+        div[role="dialog"] header {
+            background: transparent !important;
+            border-bottom: none !important;
+            min-height: 1.5rem !important;
+            padding: 0 0.5rem !important;
+        }
+        div[role="dialog"] header h2,
+        div[role="dialog"] header [data-testid="stHeading"] {
+            display: none !important;
+        }
+        div[role="dialog"] header button {
+            color: rgba(255, 255, 255, 0.75) !important;
+        }
+        div[role="dialog"] [data-testid="stVerticalBlock"] {
+            gap: 0.35rem !important;
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
 def show_result_card(selected_food: Food) -> None:
-    """당첨 메뉴(메뉴명, 대표 이미지, 카테고리) 중앙 강조 카드 팝업 및 입 벌린 젖소 연동 렌더링 (#23, #109)"""
+    """당첨 메뉴(메뉴명, 대표 이미지, 카테고리) 중앙 강조 카드 및 입 벌린 젖소 연동 렌더링 (#23, #109, #115)"""
     food_name = getattr(selected_food, "name", str(selected_food))
     category = _get_food_category(selected_food)
     image_path = getattr(selected_food, "image_path", DEFAULT_IMAGE_PATH)
 
-    # #109: 당첨 결과 카드 표시 중 젖소 캐릭터 입 벌림 상태 유지
+    # #109, #115: 어두운 반투명 오버레이 위 입 벌린 젖소 캐릭터 유지
     effects.render_cow_character(
         state="open",
-        size=160,
+        size=85,
         speech="음메~! 오늘의 추천 메뉴 나왔다! 🐮✨",
         fullscreen=False,
         show_emerge_card=False,
@@ -97,42 +143,44 @@ def show_result_card(selected_food: Food) -> None:
     img_uri = _load_food_image_b64(image_path)
     if img_uri:
         image_html = (
-            f'<div style="margin: 14px auto; width: 200px; height: 200px; border-radius: 16px; '
+            f'<div style="margin: 6px auto; width: 115px; height: 115px; border-radius: 12px; '
             f'overflow: hidden; border: 2px solid rgba(255, 180, 0, 0.45); background: #FFFDF7;">'
             f'<img src="{img_uri}" alt="{food_name}" style="width: 100%; height: 100%; object-fit: cover;">'
             f'</div>'
         )
     else:
         image_html = (
-            f'<div style="margin: 14px auto; width: 140px; height: 140px; border-radius: 20px; '
+            f'<div style="margin: 6px auto; width: 100px; height: 100px; border-radius: 14px; '
             f'border: 2px dashed rgba(255, 180, 0, 0.65); background: rgba(255, 243, 214, 0.7); '
-            f'display: flex; align-items: center; justify-content: center; font-size: 4rem;">'
+            f'display: flex; align-items: center; justify-content: center; font-size: 2.6rem;">'
             f'🍽️</div>'
         )
 
-    category_html = f'<div class="eum-mae-glow-category">🏷️ {category}</div>' if category else ""
+    category_html = (
+        f'<div class="eum-mae-glow-category" style="margin-top: 2px; font-size: 0.85rem;">🏷️ {category}</div>'
+        if category
+        else ""
+    )
 
     card_html = (
-        f'<div class="eum-mae-glow-card" style="width: 100%; max-width: 460px; margin: 16px auto;">'
-        f'<div class="eum-mae-glow-badge">🎉 오늘의 추천 메뉴!</div>'
+        f'<div class="eum-mae-glow-card" style="width: 100%; max-width: 390px; margin: 2px auto 8px auto; padding: 12px 14px;">'
+        f'<div class="eum-mae-glow-badge" style="font-size: 0.8rem; padding: 3px 10px;">🎉 오늘의 추천 메뉴!</div>'
         f'{image_html}'
-        f'<div class="eum-mae-food-name">{food_name}</div>'
+        f'<div class="eum-mae-food-name" style="font-size: 1.45rem; margin: 2px 0;">{food_name}</div>'
         f'{category_html}'
-        f'<p class="eum-mae-glow-desc">오늘 드실 가장 맛있는 한 끼! 🐮✨</p>'
+        f'<p class="eum-mae-glow-desc" style="margin: 2px 0 0 0; font-size: 0.82rem;">오늘 드실 가장 맛있는 한 끼! 🐮✨</p>'
         f'</div>'
     )
     st.markdown(card_html, unsafe_allow_html=True)
 
 
-def render_result(selected_food: Food, on_redraw=None) -> None:
-    """당첨 결과 표시, 저장하기 및 다시 뽑기 (#109)"""
-    if not selected_food:
-        return
-
-    # #23, #109: 입 벌린 젖소 캐릭터 및 당첨 메뉴 카드(대표 이미지, 메뉴명, 카테고리) 중앙 렌더링
+@st.dialog("오늘의 추천 메뉴 결과", width="small", on_dismiss=_reset_selected_food)
+def _show_result_modal(selected_food: Food, on_redraw=None) -> None:
+    """까만 반투명 오버레이 위에 젖소·당첨 카드·저장·다시 뽑기 버튼을 통합 렌더링 (#115)"""
+    _inject_transparent_overlay_css()
     show_result_card(selected_food)
 
-    # #17: 축하 폭죽(컨페티) 발사
+    # #17: 축하 폭죽(컨페티) 및 팡파레 연출 유지
     effects.show_celebration_effect()
 
     img_bytes = _create_result_card_image(selected_food)
@@ -149,3 +197,11 @@ def render_result(selected_food: Food, on_redraw=None) -> None:
 
     with col_redraw:
         st.button("🔄 다시 뽑기", key="redraw-menu-btn", use_container_width=True, on_click=on_redraw)
+
+
+def render_result(selected_food: Food, on_redraw=None) -> None:
+    """당첨 결과 오버레이 표시, 저장하기 및 다시 뽑기 (#109, #115)"""
+    if not selected_food:
+        return
+
+    _show_result_modal(selected_food, on_redraw=on_redraw)
