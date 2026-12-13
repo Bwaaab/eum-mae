@@ -18,7 +18,7 @@
 3. `pip install -r requirements.txt`
 4. `python -m streamlit run app.py`로 실행을 확인한다
 
-의존성은 `streamlit` 1.41 이상, `Pillow` 10 이상이다. Windows에서는 `run.bat`으로 설치와 실행을 한 번에 할 수 있다.
+의존성은 `streamlit` 1.48 이상, `Pillow` 10 이상이다. Windows에서는 `run.bat`으로 설치와 실행을 한 번에 할 수 있다.
 
 ---
 
@@ -135,7 +135,7 @@ type: 작업 내용 요약 (#이슈번호)
 | `modules/menu_list.py` | 메뉴 로드, 카드 선택, 추가, 삭제 |
 | `modules/draw_engine.py` | 선택 id 중 하나 추첨 |
 | `modules/effects.py` | 롤링, 젖소, 글로우, 폭죽, 효과음, 배경 |
-| `modules/result_view.py` | 결과 카드, PNG 저장, 다시 뽑기 |
+| `modules/result_view.py` | 결과 모달, PNG 저장, 다시 뽑기 |
 | `data/default_foods.csv`, `data/images/` | 기본 메뉴와 음식 사진 |
 | `docs/team-agreement.md` | 팀 약속 |
 | `docs/ci-pipeline.md` | CI 파이프라인 |
