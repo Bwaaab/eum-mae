@@ -4,6 +4,8 @@
 
 Streamlit으로 동작합니다. 기본 메뉴를 카테고리별 카드로 보여주고, 고른 후보 중 하나를 무작위로 추첨한 뒤 젖소 연출과 결과 카드로 보여 줍니다.
 
+![음메 실행 화면](assets/gif/demo.gif)
+
 저장소: [Bwaaab/eum-mae](https://github.com/Bwaaab/eum-mae)
 
 ## 주요 기능
@@ -88,6 +90,7 @@ data/
   default_foods.csv         기본 메뉴
   images/                   음식 사진, default.png
 assets/images/              젖소 캐릭터, 배경 이미지 등 연출 이미지
+assets/gif/                 README 시연 GIF
 tests/test_effects_ui.py    이펙트 단독 확인 화면
 docs/                       설계, 회의록, 팀 약속, CI
 ```
