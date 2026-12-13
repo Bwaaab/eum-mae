@@ -113,12 +113,21 @@ div[class*="st-key-all-"] button[data-testid="stBaseButton-primary"] p {
 
 _FLOAT_CSS = """
 <style>
-/* 선택 패널 너비·위치를 px로 고정하고, 목록은 그보다 오른쪽에 둔다.
-   Streamlit 1.68+ 는 section.main 이 아니라 [data-testid=stMainBlockContainer] 를 쓴다. */
-[data-testid="stMainBlockContainer"],
-.stMainBlockContainer.block-container {
-  /* left(12) + width(128) + gap(20) */
-  padding-left: 160px !important;
+/* 선택 패널은 viewport 왼쪽에 고정. 넓은 창에서는 가운데 본문이 이미
+   패널 오른쪽이라 손대지 않고, 좁은 창에서만 본문 블록 전체를 밀어
+   안쪽 padding으로 카드·버튼을 찌그러뜨리지 않는다.
+   Streamlit 1.68+ 는 [data-testid=stMainBlockContainer] 를 쓴다. */
+@media (max-width: 1020px) {
+  [data-testid="stMainBlockContainer"],
+  .stMainBlockContainer.block-container {
+    /* panel right(140) + gap(12) */
+    margin-left: 152px !important;
+    margin-right: 12px !important;
+    max-width: calc(100vw - 164px) !important;
+    width: calc(100vw - 164px) !important;
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+  }
 }
 .eum-float-panel {
   position: fixed;
